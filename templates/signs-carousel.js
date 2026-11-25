@@ -1,4 +1,4 @@
-import { page, badge, arrowBadge, esc, C, A } from '../src/brand.js';
+import { page, flowerTag, badge, arrowBadge, esc, C, A } from '../src/brand.js';
 
 // 4:5 carousel — cover on the blue pattern, one tilted card per point, CTA slide.
 // A #CEDAFF mascot is split across slide edges so the carousel reads as one strip.
@@ -25,8 +25,8 @@ export default {
     const total = f.items.length + 2;
     const slides = [];
     slides.push(page({ w: W, h: H, bg: C.primary, body: `
-<img src="${A.blobTop}" class="abs" style="left:-60px;top:-90px;width:1200px">
-<img src="${A.blobBottom}" class="abs" style="left:-60px;bottom:-60px;width:1200px">
+<img src="${A.blobTop}" class="abs wv-top" style="left:-60px;top:-90px;width:1200px">
+<img src="${A.blobBottom}" class="abs wv-bot" style="left:-60px;bottom:-60px;width:1200px">
 <img src="${A.logoCream}" class="abs" style="left:440px;top:64px;width:200px">
 <div class="abs" style="left:70px;top:430px;width:940px;display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center">
   <div class="display" style="font-size:108px">${esc(f.cover.title)}</div>
@@ -34,26 +34,28 @@ export default {
 </div>
 <div class="abs" style="right:70px;bottom:70px;display:flex;align-items:center;gap:18px"><span style="font-weight:700;font-size:34px">${esc(f.cover.swipe || 'Swipe')}</span>${arrowBadge(A.badgeCream, 'right', C.dark, 110)}</div>`}));
 
+    // Item slides: like the "Ce que nous faisons" cards on the website — cream section, flower label,
+    // tilted cards in the three brand blues, big number, flower in the corner.
+    const cardBg = [C.primary, C.dark, C.violet];
     f.items.forEach((it, i) => {
-      const tilt = i % 2 ? 2 : -2;
-      slides.push(page({ w: W, h: H, bg: C.accent, body: `
-<div class="abs display" style="left:0;top:80px;width:${W}px;text-align:center;font-size:96px;line-height:1">${esc(f.section)}</div>
-<div class="abs" style="left:110px;top:300px;width:860px;height:760px;background:${C.primary};opacity:.6;border-radius:30px;transform:rotate(${-tilt * 1.5}deg)"></div>
-<div class="abs" style="left:90px;top:290px;width:900px;height:780px;background:${C.primary};border-radius:30px;padding:60px;overflow:hidden;transform:rotate(${tilt}deg);box-shadow:0 20px 50px -25px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:flex-start">
-  <img src="${A.ghost}" class="abs" style="right:-170px;top:120px;width:600px">
-  ${badge(A.badgePink, `${i + 1}.`, 96)}
-  <div style="position:relative;margin-top:44px;font-weight:700;font-size:70px;line-height:1.05;letter-spacing:-1px;max-width:700px">${esc(it.title)}</div>
-  <div style="position:relative;margin-top:26px;font-weight:500;font-size:40px;line-height:1.35;max-width:660px">${esc(it.body)}</div>
-  <div style="position:relative;margin-top:auto;background:${C.cream};color:${C.accent};font-weight:700;font-size:34px;padding:18px 32px 22px;border-radius:40px">${esc(it.fix)}</div>
+      const tilt = i % 2 ? 2.5 : -2.5;
+      const bg = cardBg[i % 3];
+      slides.push(page({ w: W, h: H, bg: C.cream, body: `
+<div class="abs" style="left:90px;top:96px">${flowerTag(f.section, C.dark, 38)}</div>
+<div class="abs" style="left:110px;top:230px;width:860px;height:900px;background:${bg};border-radius:36px;padding:64px 60px;overflow:hidden;transform:rotate(${tilt}deg);box-shadow:0 30px 60px -30px rgba(70,111,248,.55);display:flex;flex-direction:column;align-items:flex-start;color:${C.cream}">
+  <img src="${A.mascotCream}" class="abs" style="right:52px;top:52px;width:120px;opacity:.55">
+  <div class="display" style="font-size:200px;line-height:.85">${String(i + 1).padStart(2, '0')}</div>
+  <div style="margin-top:auto;font-weight:700;font-size:68px;line-height:1.05;max-width:740px">${esc(it.title)}</div>
+  <div style="margin-top:24px;font-weight:400;font-size:38px;line-height:1.35;max-width:720px">${esc(it.body)}</div>
+  <div style="margin-top:36px;background:${C.cream};color:${bg};font-weight:700;font-size:32px;padding:16px 30px 20px;border-radius:40px">${esc(it.fix)}</div>
 </div>
-${i > 0 ? edge('left') : ''}${edge('right')}
-<img src="${A.logoCream}" class="abs" style="left:200px;bottom:64px;width:150px">
-<div class="abs" style="left:0;bottom:84px;width:${W}px;text-align:center;font-weight:700;font-size:30px">${i + 2}/${total}</div>`}));
+<img src="${A.logoBlue}" class="abs" style="left:90px;bottom:64px;width:150px">
+<div class="abs" style="right:90px;bottom:84px;font-weight:700;font-size:30px;color:${C.dark}">${i + 2}/${total}</div>`}));
     });
 
     slides.push(page({ w: W, h: H, bg: C.dark, body: `
 ${edge('left')}
-<img src="${A.mascot}" class="abs" style="right:-230px;top:150px;width:560px;transform:rotate(-14deg)">
+<img src="${A.blobBottom}" class="abs wv-bot" style="opacity:.55">
 <img src="${A.logoCream}" class="abs" style="left:90px;top:80px;width:200px">
 <div class="abs" style="left:90px;top:470px;width:800px;display:flex;flex-direction:column;align-items:flex-start;gap:30px">
   <div class="display" style="font-size:128px;line-height:.92">${esc(f.cta.title)}</div>

@@ -28,8 +28,8 @@ export default {
 @keyframes sway{0%,100%{transform:translateX(0)}50%{transform:translateX(-24px)}}
 .card{background:${C.cream};color:${C.dark};border-radius:30px;padding:28px 36px;display:flex;align-items:center;gap:24px}`;
     const body = `
-<img src="${A.blobTop}" class="abs" style="left:-40px;top:-20px;width:1200px;animation:sway 8s ease-in-out infinite">
-<img src="${A.blobBottom}" class="abs" style="left:-60px;bottom:-10px;width:1200px;animation:sway 8s ease-in-out infinite reverse">
+<img src="${A.blobTop}" class="abs wv-top" style="left:-40px;top:-20px;width:1200px;animation:sway 8s ease-in-out infinite">
+<img src="${A.blobBottom}" class="abs wv-bot" style="left:-60px;bottom:-10px;width:1200px;animation:sway 8s ease-in-out infinite reverse">
 ${centeredLogo(90, 240)}
 <div class="abs display" style="left:70px;top:560px;width:940px;text-align:center;font-size:112px;animation:head 8s ease-out infinite">${esc(f.headline)}</div>
 <div class="abs" style="left:110px;top:950px;width:860px;height:120px;background:${C.cream};border-radius:999px;display:flex;align-items:center;gap:22px;padding:0 44px;color:${C.dark}">

@@ -27,8 +27,8 @@ export default {
     const caption = (text, from, to) =>
       `<div class="abs display" style="left:80px;right:80px;top:250px;height:300px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:${text.length > 34 ? 74 : 92}px;${tl.show(from, to)}">${esc(text)}</div>`;
     const body = `
-<img src="${A.blobTop}" class="abs" style="left:0;top:0;width:1080px">
-<img src="${A.blobBottom}" class="abs" style="left:0;bottom:0;width:1080px">
+<img src="${A.blobTop}" class="abs wv-top" style="left:0;top:0;width:1080px">
+<img src="${A.blobBottom}" class="abs wv-bot" style="left:0;bottom:0;width:1080px">
 ${reelBackdrop(70)}
 ${caption(f.hook, 0.2, 4.4)}
 ${caption(f.before, 4.6, 8.2)}

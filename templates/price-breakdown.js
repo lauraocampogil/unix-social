@@ -35,8 +35,8 @@ export default {
       })
       .join('');
     const body = `
-<img src="${A.blobTop}" class="abs" style="left:0;top:0;width:1080px">
-<img src="${A.blobBottom}" class="abs" style="left:0;bottom:0;width:1080px">
+<img src="${A.blobTop}" class="abs wv-top" style="left:0;top:0;width:1080px">
+<img src="${A.blobBottom}" class="abs wv-bot" style="left:0;bottom:0;width:1080px">
 ${reelBackdrop(70)}
 <div class="abs display" style="left:80px;right:80px;top:640px;text-align:center;font-size:96px;${tl.show(0.2, 3)}">${esc(f.hook)}</div>
 <div class="abs" style="left:80px;right:80px;top:440px;background:${C.cream};color:${C.dark};border-radius:48px;padding:56px 52px;box-shadow:0 30px 60px rgba(30,33,64,.25);${tl.show(2.6, 10.8, { dy: 240 })}">

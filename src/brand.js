@@ -1,6 +1,8 @@
 // Unix Studio brand: colors, fonts, assets and a few shared building blocks.
-// Rules (do not break):
-//  - Blob pattern only in blue (#466FF8 / #6B8BF7) and only on the #94ADFF background.
+// Rules (do not break) — design of unixcreativestudio.com (Nov 2026):
+//  - Backgrounds: soft layered WAVES (hills) in blue gradients #94ADFF → #466FF8, never the old blobs.
+//  - Cream sections (#FEFBF4) with blue text; tilted rounded cards in #94ADFF / #466FF8 / #8F7DFF.
+//  - Titles: Apfel Grotezk 700 (Fett), uppercase. Text: Haskoy.
 //  - Mascot eyes are always transparent. Mascot is #CEDAFF or the translucent "ghost" version.
 //  - Numbered / arrow flowers use the eyeless badge shape (pink, accent or cream).
 
@@ -17,8 +19,10 @@ export const C = {
 export const A = {
   logoCream: 'logo-cream.svg',
   logoBlue: 'logo-blue.svg',
-  blobTop: 'blob-top.svg',
-  blobBottom: 'blob-bottom.svg',
+  blobTop: 'waves-top.svg',
+  blobBottom: 'waves-bottom.svg',
+  divider: 'divider-cream.svg',
+  flowerTag: 'b-accent.svg',
   mascot: 'm-cedaff.svg',
   ghost: 'm-ghost.svg',
   mascotCream: 'm-cream.svg',
@@ -34,6 +38,9 @@ export function page({ w, h, bg, body, css = '' }) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <style>
 @font-face{font-family:"Apfel Grotezk";src:url(ApfelGrotezk-Satt.woff2) format("woff2");font-weight:900}
+@font-face{font-family:"Apfel Grotezk";src:url(ApfelGrotezk-Fett.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Haskoy";src:url(Haskoy-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Haskoy";src:url(Haskoy-SemiBold.woff2) format("woff2");font-weight:600}
 @font-face{font-family:"Haskoy";src:url(Haskoy-Medium.woff2) format("woff2");font-weight:500}
 @font-face{font-family:"Haskoy";src:url(Haskoy-Bold.woff2) format("woff2");font-weight:700}
 @font-face{font-family:"Haskoy";src:url(Haskoy-SemiBoldItalic.woff2) format("woff2");font-weight:600;font-style:italic}
@@ -42,7 +49,11 @@ export function page({ w, h, bg, body, css = '' }) {
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 #frame{width:${w}px;height:${h}px;position:relative;overflow:hidden;background:${bg};font-family:Haskoy,system-ui,sans-serif;color:${C.cream}}
-.display{font-family:"Apfel Grotezk",sans-serif;font-weight:900;text-transform:uppercase;line-height:.95}
+.display{font-family:"Apfel Grotezk",sans-serif;font-weight:700;text-transform:uppercase;line-height:1}
+.wv-top{height:24%!important;width:100%!important;left:0!important;top:0!important}
+.wv-bot{height:40%!important;width:100%!important;left:0!important;bottom:0!important}
+@keyframes wvdrift{0%,100%{transform:translateX(0) scaleX(1.08)}50%{transform:translateX(-3%) scaleX(1.08)}}
+.wv-bot,.wv-top{animation:wvdrift 14s ease-in-out infinite;transform-origin:center}
 .abs{position:absolute}
 ${css}
 </style></head><body><div id="frame">${body}</div></body></html>`;
@@ -111,16 +122,15 @@ export function phoneScreen({ f, tl, x, y, w = 560, start = 0, scrollFrom = 0, s
 
 /** Shared reel chrome: soft ghost mascots + logo. */
 export const reelBackdrop = (logoTop = 80) => `
-<img src="${A.ghost}" class="abs" style="right:-280px;bottom:-240px;width:920px;animation:spin 48s linear infinite">
-<img src="${A.ghost}" class="abs" style="left:-200px;top:160px;width:440px;animation:spin 36s linear infinite reverse">
+<img src="${A.blobBottom}" class="abs wv-bot" style="opacity:.9">
 ${centeredLogo(logoTop, 220)}`;
 export const SPIN_CSS = '@keyframes spin{to{transform:rotate(360deg)}}';
 
 /** Closing card used at the end of every reel. */
 export const outro = (tl, from, line, D) => `
 <div class="abs" style="left:0;right:0;top:0;bottom:0;background:${C.primary};${tl.show(from, D, { dy: 0 })}">
-  <img src="${A.blobTop}" class="abs" style="left:0;top:0;width:1080px">
-  <img src="${A.blobBottom}" class="abs" style="left:0;bottom:0;width:1080px">
+  <img src="${A.blobTop}" class="abs wv-top" style="left:0;top:0;width:1080px">
+  <img src="${A.blobBottom}" class="abs wv-bot" style="left:0;bottom:0;width:1080px">
   <img src="${A.mascot}" class="abs" style="left:390px;top:560px;width:300px;${tl.show(from + 0.2, D, { dy: 60, scale: 0.6 })}">
   <img src="${A.logoCream}" class="abs" style="left:290px;top:900px;width:500px">
   <div class="abs" style="left:110px;right:110px;top:1120px;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center">
@@ -147,3 +157,7 @@ export function fullscreenFrames(cap, { start = 0, tl, D, zoom = true } = {}) {
   if (cap.frames) return `<img data-frames="${cap.frames}" data-count="${cap.count}" data-fps="${cap.fps}" data-start="${start}" src="${cap.frames}/0000.jpg" class="abs" style="left:0;top:0;width:1080px;height:1920px;object-fit:cover;${z}">`;
   return `<img src="${cap}" class="abs" style="left:0;top:0;width:1080px;height:1920px;object-fit:cover;${z}">`;
 }
+
+/** Section label like on the website: small flower + text. */
+export const flowerTag = (label, color = C.dark, size = 34) =>
+  `<div style="display:inline-flex;align-items:center;gap:14px;font-weight:600;font-size:${size}px;color:${color}"><img src="${A.flowerTag}" style="width:${Math.round(size * 1.2)}px">${esc(label)}</div>`;

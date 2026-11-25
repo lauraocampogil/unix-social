@@ -30,8 +30,8 @@ export default {
       .join('');
     const bob = tl.keys([[0, 'transform:translateY(0) rotate(-6deg)'], [1.5, 'transform:translateY(-30px) rotate(6deg)'], [3, 'transform:translateY(0) rotate(-6deg)'], [4.5, 'transform:translateY(-30px) rotate(6deg)'], [6, 'transform:translateY(0) rotate(-6deg)'], [7.5, 'transform:translateY(-30px) rotate(6deg)'], [9, 'transform:translateY(0) rotate(-6deg)'], [10.5, 'transform:translateY(-30px) rotate(6deg)'], [D, 'transform:translateY(0) rotate(-6deg)']]);
     const body = `
-<img src="${A.blobTop}" class="abs" style="left:0;top:0;width:1080px">
-<img src="${A.blobBottom}" class="abs" style="left:0;bottom:0;width:1080px">
+<img src="${A.blobTop}" class="abs wv-top" style="left:0;top:0;width:1080px">
+<img src="${A.blobBottom}" class="abs wv-bot" style="left:0;bottom:0;width:1080px">
 ${reelBackdrop(70)}
 <div class="abs" style="left:0;right:0;top:300px;display:flex;justify-content:center;${tl.show(0.1, 10.9, { dy: 0 })}">
   <div style="background:${C.cream};color:${C.dark};border-radius:999px;padding:14px 34px;font-weight:700;font-size:36px">${esc(f.tag || 'Zéro jargon')} · ${esc(f.term)}</div>
