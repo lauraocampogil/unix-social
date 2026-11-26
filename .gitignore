@@ -3,3 +3,4 @@ out
 .env
 assets/.render-*
 assets/.cap-*
+tools/.tts

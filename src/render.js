@@ -68,19 +68,36 @@ async function pickMusic(seed) {
   return path.join(dir, tracks[h % tracks.length]);
 }
 
-async function video(html, size, seconds, out, seed = '') {
+async function video(html, size, seconds, out, seed = '', vo = null) {
   const { page, cleanup } = await openPage(html, size);
   await page.evaluate(() => document.getAnimations().forEach((a) => a.pause()));
   const music = await pickMusic(seed);
-  const audioIn = music ? ['-stream_loop', '-1', '-i', music] : ['-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo'];
-  const audioFx = music ? ['-af', `volume=0.7,afade=t=in:d=0.6,afade=t=out:st=${Math.max(0, seconds - 1.5)}:d=1.5`] : [];
+  const inputs = music ? ['-stream_loop', '-1', '-i', music] : ['-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo'];
+  const fade = `afade=t=in:d=0.6,afade=t=out:st=${Math.max(0, seconds - 1.5)}:d=1.5`;
+  let audio;
+  if (vo?.length) {
+    // Voice-over: each sentence placed at its time; the music goes down while the voice speaks.
+    vo.forEach((v) => inputs.push('-i', v.file));
+    const parts = vo.map((v, i) => `[${i + 2}:a]aresample=44100,aformat=channel_layouts=stereo,adelay=${Math.round(v.start * 1000)}:all=1,volume=1.6[v${i}]`);
+    const fc = [
+      ...parts,
+      `${vo.map((_, i) => `[v${i}]`).join('')}amix=inputs=${vo.length}:normalize=0,apad[voice]`,
+      '[voice]asplit=2[vmix][vkey]',
+      `[1:a]aresample=44100,aformat=channel_layouts=stereo,volume=${music ? 0.55 : 0}[bed]`,
+      '[bed][vkey]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[duck]',
+      `[duck][vmix]amix=inputs=2:normalize=0,${fade},alimiter=limit=0.95[aout]`
+    ].join(';');
+    audio = ['-filter_complex', fc, '-map', '0:v', '-map', '[aout]'];
+  } else {
+    audio = ['-map', '0:v', '-map', '1:a', ...(music ? ['-af', `volume=0.7,${fade}`] : [])];
+  }
   const ff = spawn('ffmpeg', [
     '-y', '-loglevel', 'error',
     '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-',
-    ...audioIn,
-    '-t', String(seconds), '-map', '0:v', '-map', '1:a', ...audioFx,
+    ...inputs,
+    '-t', String(seconds), ...audio,
     '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'medium', '-crf', '18',
-    '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', out
+    '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out
   ], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((res, rej) => ff.on('close', (c) => (c === 0 ? res() : rej(new Error('ffmpeg exited ' + c)))));
   const frames = Math.round(seconds * FPS);
@@ -164,11 +181,29 @@ export async function render(templateName, fields, outDir, slug = 'post') {
     };
     merged = await tpl.prepare(merged, helpers);
   }
+  // Voice-over (Kokoro, free, same as GoodPush): templates with voice(f) → one spoken sentence per text on screen.
+  // OFF by default (Laura doesn't want a voice). Only with VOICE_OVER=on and "voice": true in the post.
+  let seconds = Number(fields.duration || tpl.duration);
+  if (tpl.kind === 'video' && tpl.voice && merged.voice === true && process.env.VOICE_OVER === 'on') {
+    const segs = tpl.voice(merged).filter(Boolean);
+    const dir = path.join(capDir, 'vo');
+    await mkdir(dir, { recursive: true });
+    const out = await new Promise((res, rej) => {
+      const p = spawn(process.env.TTS_PYTHON || 'python3', [path.join(ROOT, 'tools', 'tts.py'), dir, ...segs]);
+      let o = '', e = '';
+      p.stdout.on('data', (d) => (o += d)); p.stderr.on('data', (d) => (e += d));
+      p.on('close', (c) => (c === 0 ? res(JSON.parse(o.trim().split('\n').pop())) : rej(new Error('voix off : ' + e.slice(-300)))));
+    });
+    let t = tpl.voiceStart ?? 0.4;
+    merged._vo = out.map((v) => { const r = { file: v.file, start: t, end: t + v.duration }; t = r.end + (tpl.voiceGap ?? 0.5); return r; });
+    seconds = merged._vo.at(-1).end + (tpl.voiceTail ?? 2.2);
+    merged._duration = seconds;
+  }
   const built = tpl.build(merged);
   const files = [];
   try {
   if (tpl.kind === 'video') {
-    files.push(await video(built, tpl.size, Number(fields.duration || tpl.duration), path.join(outDir, `${slug}.mp4`), `${templateName}:${JSON.stringify(fields).length}:${slug}`));
+    files.push(await video(built, tpl.size, seconds, path.join(outDir, `${slug}.mp4`), `${templateName}:${JSON.stringify(fields).length}:${slug}`, merged._vo));
   } else {
     const pages = Array.isArray(built) ? built : [built];
     for (let i = 0; i < pages.length; i++) {

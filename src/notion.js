@@ -63,6 +63,28 @@ export async function markScheduled(id, { postizIds, preview, tiktokText }) {
   });
 }
 
+// Days (YYYY-MM-DD, Brussels) that already have a scheduled post from today on: 1 post per day.
+export async function takenDays(fromISO) {
+  const db = process.env.NOTION_POSTS_DB;
+  const days = new Set();
+  let cursor;
+  do {
+    const r = await call('POST', `/databases/${db}/query`, {
+      filter: { and: [{ property: 'Status', status: { equals: 'Scheduled' } }, { property: 'Publish at', date: { on_or_after: fromISO } }] },
+      start_cursor: cursor
+    });
+    for (const pg of r.results) { const d = pg.properties['Publish at']?.date?.start; if (d) days.add(brusselsDay(d)); }
+    cursor = r.has_more ? r.next_cursor : undefined;
+  } while (cursor);
+  return days;
+}
+
+export const brusselsDay = (iso) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Europe/Brussels' });
+
+export async function setPublishAt(id, iso) {
+  await call('PATCH', `/pages/${id}`, { properties: { 'Publish at': { date: { start: iso } } } });
+}
+
 export async function markError(id, message) {
   await call('PATCH', `/pages/${id}`, {
     properties: { Status: { status: { name: 'Error' } }, Error: rt(message) }

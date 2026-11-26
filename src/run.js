@@ -1,18 +1,35 @@
 // One pass: every "Approved" post in Notion → rendered → uploaded → scheduled in Postiz → "Scheduled".
 import { rm } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { approvedPosts, markScheduled, markError } from './notion.js';
+import { approvedPosts, markScheduled, markError, takenDays, brusselsDay, setPublishAt } from './notion.js';
 import { upload, schedule, contentFor } from './postiz.js';
 import { render, closeBrowser } from './render.js';
 
 const REQUIRED = ['NOTION_TOKEN', 'NOTION_POSTS_DB', 'POSTIZ_URL', 'POSTIZ_API_KEY'];
 
-function publishDate(publishAt) {
+const SLOT = process.env.DAILY_SLOT || '19:00'; // 1 post per day, Brussels time
+
+// Brussels UTC offset for a given day ("+01:00" winter, "+02:00" summer).
+function brusselsOffset(day) {
+  const d = new Date(`${day}T12:00:00Z`);
+  const local = new Date(d.toLocaleString('en-US', { timeZone: 'Europe/Brussels' }));
+  const utc = new Date(d.toLocaleString('en-US', { timeZone: 'UTC' }));
+  const h = Math.round((local - utc) / 3600000);
+  return `+0${h}:00`;
+}
+const slotOn = (day) => new Date(`${day}T${SLOT}:00${brusselsOffset(day)}`);
+const nextDay = (day) => new Date(new Date(`${day}T12:00:00Z`).getTime() + 86400000).toISOString().slice(0, 10);
+
+// Never publish "now" because a date is in the past: a late approval goes to the next free day at 19:00.
+function publishDate(publishAt, taken) {
   const soon = Date.now() + 10 * 60 * 1000;
-  if (!publishAt) return new Date(soon).toISOString();
-  // A date without time ("2026-11-10") → 10:00 Brussels time is a good default slot.
-  const d = new Date(publishAt.length === 10 ? `${publishAt}T10:00:00+01:00` : publishAt);
-  return new Date(Math.max(d.getTime(), soon)).toISOString();
+  if (publishAt) {
+    const d = new Date(publishAt.length === 10 ? slotOn(publishAt) : publishAt);
+    if (d.getTime() > soon) return { iso: d.toISOString(), moved: false };
+  }
+  let day = brusselsDay(new Date().toISOString());
+  while (taken.has(day) || slotOn(day).getTime() <= soon) day = nextDay(day);
+  return { iso: slotOn(day).toISOString(), moved: true };
 }
 
 export async function runOnce() {
@@ -21,6 +38,7 @@ export async function runOnce() {
 
   const posts = await approvedPosts();
   console.log(`[run] ${posts.length} approved post(s)`);
+  const taken = posts.length ? await takenDays(new Date().toISOString().slice(0, 10)) : new Set();
   for (const post of posts) {
     const dir = `out/${post.id}`;
     try {
@@ -36,8 +54,11 @@ export async function runOnce() {
       const { kind, files, template } = await render(post.template, fields, dir, 'unix');
       const media = [];
       for (const f of files) media.push(await upload(f));
+      const when = publishDate(post.publishAt, taken);
+      taken.add(brusselsDay(when.iso));
+      if (when.moved) { await setPublishAt(post.id, when.iso); console.log(`[run] date passée → déplacé au ${when.iso}`); }
       const res = await schedule({
-        date: publishDate(post.publishAt),
+        date: when.iso,
         caption: post.caption || post.title,
         hashtags: post.hashtags,
         media,
