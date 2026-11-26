@@ -41,6 +41,6 @@ ${reelBackdrop(70)}
 </div>
 ${cards}
 ${outro(tl, 13.4, f.closing, D)}`;
-    return page({ ...this.size, bg: C.violet, body, css: SPIN_CSS + tl.css });
+    return page({ ...this.size, bg: C.primary, body, css: SPIN_CSS + tl.css });
   }
 };

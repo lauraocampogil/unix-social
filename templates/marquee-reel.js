@@ -33,6 +33,6 @@ export default {
 <div class="abs" style="left:240px;top:760px;width:600px;height:400px;background:${C.cream};border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;color:${C.dark};box-shadow:0 30px 60px -30px rgba(0,0,0,.35);animation:pulse 6s ease-in-out infinite">
   <img src="${A.logoBlue}" style="width:300px"><div style="font-weight:700;font-size:36px">${esc(f.tagline)}</div>
 </div>`;
-    return page({ ...this.size, bg: C.violet, body, css });
+    return page({ ...this.size, bg: C.primary, body, css });
   }
 };

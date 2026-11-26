@@ -1,9 +1,7 @@
-import { page, arrowBadge, esc, C, A } from '../src/brand.js';
+import { page, arrowBadge, flowerTag, esc, C, A } from '../src/brand.js';
 
-// 4:5 carousel — violet cover, "Before → After" cream slides, violet CTA.
+// 4:5 carousel in the website style — wave cover, cream "Avant → Après" slides with tilted cards, blue CTA.
 const W = 1080, H = 1350;
-const edge = (side) =>
-  `<img src="${A.mascot}" class="abs" style="left:${side === 'right' ? W - 160 : -160}px;top:1060px;width:320px">`;
 
 export default {
   name: 'before-after-carousel',
@@ -24,47 +22,49 @@ export default {
     const total = f.items.length + 2;
     const L = f.labels || { item: 'Exemple', before: 'Avant', after: 'Après' };
     const slides = [];
-    slides.push(page({ w: W, h: H, bg: C.violet, body: `
-<img src="${A.ghost}" class="abs" style="left:-220px;top:760px;width:700px;transform:rotate(18deg)">
-<img src="${A.ghost}" class="abs" style="right:-120px;top:-120px;width:460px;transform:rotate(-12deg)">
-${edge('right')}
-<img src="${A.logoCream}" class="abs" style="left:90px;top:80px;width:200px">
-<div class="abs" style="left:90px;top:380px;width:900px;display:flex;flex-direction:column;align-items:flex-start;gap:30px">
-  <div style="background:${C.cream};color:${C.violet};font-weight:700;font-size:32px;padding:12px 28px 14px;border-radius:40px">${esc(f.cover.tag)}</div>
-  <div class="display" style="font-size:116px;line-height:.92">${esc(f.cover.title)}</div>
-  <div style="font-weight:500;font-size:42px;line-height:1.3;max-width:760px">${esc(f.cover.sub)}</div>
+    // Cover: blue waves like the website hero, centred logo and uppercase title.
+    slides.push(page({ w: W, h: H, bg: C.primary, body: `
+<img src="${A.blobTop}" class="abs wv-top" style="left:-60px;top:-90px;width:1200px">
+<img src="${A.blobBottom}" class="abs wv-bot" style="left:-60px;bottom:-60px;width:1200px">
+<img src="${A.logoCream}" class="abs" style="left:440px;top:64px;width:200px">
+<div class="abs" style="left:70px;top:400px;width:940px;display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center">
+  ${f.cover.tag ? `<div style="background:${C.cream};color:${C.dark};font-weight:700;font-size:32px;padding:12px 28px 14px;border-radius:40px">${esc(f.cover.tag)}</div>` : ''}
+  <div class="display" data-maxh="460" style="font-size:108px">${esc(f.cover.title)}</div>
+  <div style="font-weight:500;font-size:42px">${esc(f.cover.sub)}</div>
 </div>
-<div class="abs" style="left:90px;bottom:80px;display:flex;align-items:center;gap:18px">${arrowBadge(A.badgeCream, 'right', C.violet, 110)}<span style="font-weight:700;font-size:34px">${esc(f.cover.swipe || 'Swipe')}</span></div>`}));
+<div class="abs" style="right:70px;bottom:70px;display:flex;align-items:center;gap:18px"><span style="font-weight:700;font-size:34px">${esc(f.cover.swipe || 'Glissez')}</span>${arrowBadge(A.badgeCream, 'right', C.dark, 110)}</div>`}));
 
+    // Example slides: cream section with flower label, "before" in blue text, "after" in a tilted brand card.
+    const cardBg = [C.dark, C.violet, C.primary];
     f.items.forEach((it, i) => {
+      const tilt = i % 2 ? 2.2 : -2.2;
+      const bg = cardBg[i % 3];
       slides.push(page({ w: W, h: H, bg: C.cream, body: `
-${edge('left')}${edge('right')}
-<div class="abs" style="left:90px;top:90px;width:900px;display:flex;align-items:center;justify-content:space-between;color:${C.dark}">
-  <div style="background:${C.violet};color:${C.cream};font-weight:700;font-size:30px;padding:12px 26px 14px;border-radius:40px">${esc(L.item)} ${i + 1}</div>
-  <div style="font-weight:700;font-size:30px">${i + 2}/${total}</div>
+<div class="abs" style="left:90px;top:96px">${flowerTag(`${L.item} ${String(i + 1).padStart(2, '0')}`, C.dark, 38)}</div>
+<div class="abs" style="left:90px;top:210px;width:900px;color:${C.dark};display:flex;flex-direction:column;gap:18px">
+  <div style="font-weight:600;font-size:34px;opacity:.7;text-transform:uppercase;letter-spacing:.06em">${esc(L.before)}</div>
+  <div data-maxh="270" style="font-weight:700;font-size:66px;line-height:1.08">${esc(it.before)}</div>
 </div>
-<div class="abs" style="left:90px;top:250px;width:900px;display:flex;flex-direction:column;gap:28px;color:${C.dark}">
-  <div style="font-style:italic;font-weight:600;font-size:38px;color:${C.accent}">${esc(L.before)}</div>
-  <div style="font-weight:700;font-size:76px;line-height:1.04;letter-spacing:-1.5px">${esc(it.before)}</div>
-  <div style="margin:10px 0">${arrowBadge(A.badgeAccent, 'down', C.cream, 104)}</div>
-  <div style="background:${C.dark};color:${C.cream};border-radius:30px;padding:44px 48px 50px;display:flex;flex-direction:column;gap:16px">
-    <div style="font-style:italic;font-weight:600;font-size:34px;color:${C.mascot}">${esc(L.after)}</div>
-    <div style="font-weight:700;font-size:54px;line-height:1.12;letter-spacing:-.5px">${esc(it.after)}</div>
-  </div>
-</div>`}));
+<div class="abs" style="left:110px;top:600px;width:860px;min-height:470px;background:${bg};border-radius:36px;padding:56px 56px 60px;overflow:hidden;transform:rotate(${tilt}deg);box-shadow:0 30px 60px -30px rgba(70,111,248,.55);display:flex;flex-direction:column;gap:22px;color:${C.cream}">
+  <img src="${A.mascotCream}" class="abs" style="right:44px;top:44px;width:110px;opacity:.55">
+  <div style="font-weight:600;font-size:34px;text-transform:uppercase;letter-spacing:.06em;opacity:.85">${esc(L.after)}</div>
+  <div data-maxh="300" style="font-weight:700;font-size:58px;line-height:1.12;max-width:620px">${esc(it.after)}</div>
+</div>
+<img src="${A.logoBlue}" class="abs" style="left:90px;bottom:64px;width:150px">
+<div class="abs" style="right:90px;bottom:84px;font-weight:700;font-size:30px;color:${C.dark}">${i + 2}/${total}</div>`}));
     });
 
-    slides.push(page({ w: W, h: H, bg: C.violet, body: `
-${edge('left')}
-<img src="${A.ghost}" class="abs" style="right:-260px;bottom:-200px;width:820px;transform:rotate(-16deg)">
+    // CTA: deep blue with waves, like the website footer.
+    slides.push(page({ w: W, h: H, bg: C.dark, body: `
+<img src="${A.blobBottom}" class="abs wv-bot" style="opacity:.55">
 <img src="${A.logoCream}" class="abs" style="left:90px;top:80px;width:200px">
-<div class="abs" style="right:90px;top:110px;font-weight:700;font-size:30px">${total}/${total}</div>
-<div class="abs" style="left:90px;top:400px;width:860px;display:flex;flex-direction:column;align-items:flex-start;gap:30px">
-  <div class="display" style="font-size:124px;line-height:.92">${esc(f.cta.title)}</div>
+<div class="abs" style="left:90px;top:440px;width:860px;display:flex;flex-direction:column;align-items:flex-start;gap:30px">
+  <div class="display" data-maxh="420" style="font-size:124px;line-height:.92">${esc(f.cta.title)}</div>
   <div style="font-weight:500;font-size:44px;line-height:1.3;max-width:800px">${esc(f.cta.body)}</div>
-  <div style="margin-top:10px;background:${C.cream};color:${C.violet};font-weight:700;font-size:40px;padding:22px 40px 26px;border-radius:40px">${esc(f.cta.button)}</div>
-  <div style="font-style:italic;font-weight:600;font-size:34px">${esc(f.cta.note)}</div>
-</div>`}));
+  <div style="margin-top:10px;background:${C.cream};color:${C.dark};font-weight:700;font-size:40px;padding:22px 40px 26px;border-radius:40px">${esc(f.cta.button)}</div>
+  <div style="font-style:italic;font-weight:600;font-size:34px;color:${C.mascot}">${esc(f.cta.note)}</div>
+</div>
+<div class="abs" style="right:90px;bottom:84px;font-weight:700;font-size:30px">${total}/${total}</div>`}));
     return slides;
   }
 };

@@ -25,11 +25,12 @@ export default {
         css += `
 @keyframes l${i}{0%,${s}%{transform:scaleX(0)}${s + 5}%,94%{transform:scaleX(1)}100%{transform:scaleX(0)}}
 @keyframes b${i}{0%,${s + 2}%{transform:scale(0) rotate(-40deg)}${s + 7}%{transform:scale(1.2) rotate(8deg)}${s + 10}%,94%{transform:scale(1)}100%{transform:scale(0)}}`;
-        return `<div class="task"><img src="${A.badgePink}" style="width:72px;flex-shrink:0;transform:scale(0);animation:b${i} 9s ease-out infinite"><div style="position:relative;font-weight:700;font-size:44px;line-height:1.15;white-space:nowrap">${esc(t)}<span style="position:absolute;left:0;right:0;top:52%;height:5px;background:${C.violet};border-radius:4px;transform-origin:left;transform:scaleX(0);animation:l${i} 9s ease-out infinite"></span></div></div>`;
+        return `<div class="task"><img src="${A.badgePink}" style="width:72px;flex-shrink:0;transform:scale(0);animation:b${i} 9s ease-out infinite"><div style="position:relative;font-weight:700;font-size:44px;line-height:1.15;white-space:nowrap">${esc(t)}<span style="position:absolute;left:0;right:0;top:52%;height:5px;background:${C.dark};border-radius:4px;transform-origin:left;transform:scaleX(0);animation:l${i} 9s ease-out infinite"></span></div></div>`;
       })
       .join('');
     const body = `
-<img src="${A.blobBottom}" class="abs wv-bot" style="opacity:.7">
+<img src="${A.blobTop}" class="abs wv-top">
+<img src="${A.blobBottom}" class="abs wv-bot">
 ${centeredLogo(90, 240)}
 <div class="abs display" data-maxh="330" style="left:90px;top:360px;width:900px;font-size:100px">${esc(f.headline)}</div>
 <div class="abs" style="left:90px;top:720px;width:900px;display:flex;flex-direction:column;gap:20px">${rows}</div>
@@ -37,6 +38,6 @@ ${centeredLogo(90, 240)}
   <div class="display" style="font-size:92px">${esc(f.closing)}</div>
   <div style="font-weight:500;font-size:38px">${esc(f.sub)}</div>
 </div>`;
-    return page({ ...this.size, bg: C.violet, body, css });
+    return page({ ...this.size, bg: C.primary, body, css });
   }
 };

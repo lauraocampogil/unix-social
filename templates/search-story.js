@@ -31,7 +31,7 @@ export default {
 <img src="${A.blobTop}" class="abs wv-top" style="left:-40px;top:-20px;width:1200px;animation:sway 8s ease-in-out infinite">
 <img src="${A.blobBottom}" class="abs wv-bot" style="left:-60px;bottom:-10px;width:1200px;animation:sway 8s ease-in-out infinite reverse">
 ${centeredLogo(90, 240)}
-<div class="abs display" style="left:70px;top:560px;width:940px;text-align:center;font-size:112px;animation:head 8s ease-out infinite">${esc(f.headline)}</div>
+<div class="abs display" data-maxh="350" style="left:70px;top:560px;width:940px;text-align:center;font-size:112px;animation:head 8s ease-out infinite">${esc(f.headline)}</div>
 <div class="abs" style="left:110px;top:950px;width:860px;height:120px;background:${C.cream};border-radius:999px;display:flex;align-items:center;gap:22px;padding:0 44px;color:${C.dark}">
   <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="${C.dark}" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
   <div style="display:flex;align-items:center"><span style="display:block;overflow:hidden;white-space:nowrap;font-weight:700;font-size:52px;animation:type 8s steps(${chars},end) infinite">${esc(f.query)}</span><span style="display:block;width:5px;height:58px;background:${C.dark};margin-left:4px;animation:caret .9s steps(1) infinite"></span></div>

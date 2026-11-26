@@ -36,17 +36,18 @@ export default {
       })
       .join('');
     const body = `
+<img src="${A.blobTop}" class="abs wv-top">
 ${reelBackdrop(70)}
-<div class="abs display" style="left:80px;right:80px;top:620px;text-align:center;font-size:92px;${tl.show(0.2, 3)}">${esc(f.hook)}</div>
+<div class="abs display" data-maxh="560" style="left:80px;right:80px;top:620px;text-align:center;font-size:92px;${tl.show(0.2, 3)}">${esc(f.hook)}</div>
 <div class="abs" style="left:70px;right:70px;top:380px;bottom:300px;background:${C.cream};border-radius:56px;padding:40px 36px;display:flex;flex-direction:column;${tl.show(2.6, 12, { dy: 200 })}">
-  <div style="display:flex;align-items:center;gap:20px;padding-bottom:28px;border-bottom:3px solid ${C.mascot}">
-    <img src="${A.mascot}" style="width:84px">
-    <div style="color:${C.dark}"><div style="font-weight:700;font-size:40px">${esc(f.business)}</div><div style="font-weight:500;font-size:28px;opacity:.75">${esc(f.subtitle || '')}</div></div>
+  <div style="display:flex;align-items:center;gap:20px;padding-bottom:28px;border-bottom:3px dashed ${C.mascot}">
+    <img src="${A.flowerTag}" style="width:84px">
+    <div style="color:${C.dark}"><div style="font-weight:700;font-size:40px;color:${C.dark}">${esc(f.business)}</div><div style="font-weight:500;font-size:28px;opacity:.75">${esc(f.subtitle || '')}</div></div>
   </div>
   <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:24px;padding-top:24px">${bubbles}</div>
 </div>
 <div class="abs" style="left:0;right:0;bottom:200px;text-align:center;font-weight:600;font-style:italic;font-size:32px;${tl.show(3, 12)}">${esc(f.label)}</div>
 ${outro(tl, 12.2, f.closing, D)}`;
-    return page({ ...this.size, bg: C.violet, body, css: SPIN_CSS + tl.css });
+    return page({ ...this.size, bg: C.primary, body, css: SPIN_CSS + tl.css });
   }
 };
